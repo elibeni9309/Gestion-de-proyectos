@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PMBOK 5ta Edición — Mapa Interactivo de los 47 Procesos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700&family=Fraunces:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'DM Sans',system-ui,sans-serif;
+  background:#0c0f14;
+  color:#e2e0d8;
+  min-height:100vh;
+}
+::selection{background:#7F77DD;color:#fff}
+
+/* ── Header ── */
+.hero{
+  padding:3rem 2rem 2rem;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 70% 50% at 50% 0%,rgba(127,119,221,.15),transparent 70%),
+              radial-gradient(ellipse 50% 60% at 80% 100%,rgba(29,158,117,.08),transparent);
+  pointer-events:none;
+}
+.hero h1{
+  font-family:'Fraunces',serif;
+  font-size:clamp(1.6rem,4vw,2.6rem);
+  font-weight:700;
+  letter-spacing:-.02em;
+  line-height:1.2;
+  margin-bottom:.5rem;
+  position:relative;
+}
+.hero h1 span{
+  background:linear-gradient(135deg,#AFA9EC,#5DCAA5);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.hero p{
+  font-size:clamp(.85rem,1.8vw,1rem);
+  color:#9c9a92;
+  max-width:540px;margin:0 auto;
+  position:relative;
+}
+.stats-row{
+  display:flex;justify-content:center;gap:1.5rem;margin-top:1.5rem;flex-wrap:wrap;position:relative;
+}
+.stat{
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);
+  border-radius:12px;padding:.7rem 1.2rem;text-align:center;min-width:100px;
+}
+.stat strong{font-family:'Fraunces',serif;font-size:1.4rem;display:block;color:#AFA9EC}
+.stat small{font-size:.7rem;color:#73726c;text-transform:uppercase;letter-spacing:.06em}
+
+/* ── Filters ── */
+.controls{
+  max-width:1200px;margin:0 auto;padding:0 1.5rem;
+}
+.filter-section{margin-bottom:.75rem}
+.filter-label{font-size:.65rem;text-transform:uppercase;letter-spacing:.08em;color:#5f5e5a;margin-bottom:.4rem;font-weight:600}
+.filter-row{display:flex;flex-wrap:wrap;gap:6px}
+.fbtn{
+  font-family:'DM Sans',sans-serif;font-size:.75rem;font-weight:500;
+  padding:6px 14px;border-radius:8px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.08);
+  background:rgba(255,255,255,.03);color:#9c9a92;
+  transition:all .25s ease;
+}
+.fbtn:hover{background:rgba(255,255,255,.07);color:#e2e0d8}
+
+.fbtn[data-g="all"].active{background:#e2e0d8;color:#0c0f14;border-color:#e2e0d8}
+.fbtn[data-g="inicio"].active{background:#7F77DD;color:#fff;border-color:#7F77DD}
+.fbtn[data-g="planificacion"].active{background:#1D9E75;color:#fff;border-color:#1D9E75}
+.fbtn[data-g="ejecucion"].active{background:#D85A30;color:#fff;border-color:#D85A30}
+.fbtn[data-g="monitoreo"].active{background:#378ADD;color:#fff;border-color:#378ADD}
+.fbtn[data-g="cierre"].active{background:#D4537E;color:#fff;border-color:#D4537E}
+
+.kabtn{
+  font-family:'DM Sans',sans-serif;font-size:.68rem;
+  padding:4px 10px;border-radius:6px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.06);
+  background:transparent;color:#73726c;
+  transition:all .2s ease;
+}
+.kabtn:hover{color:#b4b2a9;border-color:rgba(255,255,255,.12)}
+.kabtn.active{background:rgba(255,255,255,.08);color:#e2e0d8;border-color:rgba(255,255,255,.15);font-weight:500}
+
+/* ── Flow arrow bar ── */
+.flow-bar{
+  display:flex;align-items:center;justify-content:center;gap:4px;
+  padding:1rem 1.5rem;flex-wrap:wrap;margin-bottom:.5rem;
+}
+.flow-step{
+  font-size:.7rem;font-weight:600;padding:5px 12px;border-radius:6px;
+  letter-spacing:.02em;
+}
+.flow-arr{color:#444;font-size:1rem}
+
+.counter{
+  text-align:center;font-size:.75rem;color:#5f5e5a;margin-bottom:1rem;
+}
+
+/* ── Grid ── */
+.grid-wrap{
+  max-width:1200px;margin:0 auto;padding:0 1rem 3rem;
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:10px;
+}
+@media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:550px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.col-head{
+  font-size:.7rem;font-weight:600;text-align:center;
+  padding:10px 6px;border-radius:10px;margin-bottom:6px;
+  letter-spacing:.03em;text-transform:uppercase;
+}
+
+/* Column color themes */
+.col-inicio .col-head{background:rgba(127,119,221,.12);color:#AFA9EC;border:1px solid rgba(127,119,221,.2)}
+.col-plan .col-head{background:rgba(29,158,117,.1);color:#5DCAA5;border:1px solid rgba(29,158,117,.18)}
+.col-exec .col-head{background:rgba(216,90,48,.1);color:#F0997B;border:1px solid rgba(216,90,48,.18)}
+.col-mon .col-head{background:rgba(55,138,221,.1);color:#85B7EB;border:1px solid rgba(55,138,221,.18)}
+.col-close .col-head{background:rgba(212,83,126,.1);color:#ED93B1;border:1px solid rgba(212,83,126,.18)}
+
+/* Process cards */
+.proc{
+  padding:10px 12px;border-radius:10px;margin-bottom:6px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.06);
+  background:rgba(255,255,255,.025);
+  transition:all .3s ease,opacity .3s ease,transform .3s ease;
+  position:relative;
+  overflow:hidden;
+}
+.proc::before{
+  content:'';position:absolute;top:0;left:0;width:3px;height:100%;border-radius:3px 0 0 3px;
+  transition:opacity .2s;
+}
+.proc:hover{transform:translateY(-2px);background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
+.proc:hover::before{opacity:1}
+.col-inicio .proc::before{background:#7F77DD}
+.col-plan .proc::before{background:#1D9E75}
+.col-exec .proc::before{background:#D85A30}
+.col-mon .proc::before{background:#378ADD}
+.col-close .proc::before{background:#D4537E}
+
+.proc .num{font-size:.6rem;font-weight:600;opacity:.45;display:block;margin-bottom:3px;letter-spacing:.04em}
+.proc .name{font-size:.75rem;font-weight:500;line-height:1.35;display:block}
+.proc .ka-tag{
+  display:inline-block;font-size:.58rem;margin-top:5px;
+  padding:2px 7px;border-radius:4px;
+  background:rgba(255,255,255,.05);color:#73726c;
+  font-weight:500;
+}
+.proc.dim{opacity:.08;transform:scale(.97);pointer-events:none}
+
+.col-inicio .proc .name{color:#CECBF6}
+.col-plan .proc .name{color:#9FE1CB}
+.col-exec .proc .name{color:#F5C4B3}
+.col-mon .proc .name{color:#B5D4F4}
+.col-close .proc .name{color:#F4C0D1}
+
+/* ── Detail overlay ── */
+.overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  z-index:100;padding:2rem 1rem;overflow-y:auto;
+  animation:fadeIn .2s ease;
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.detail-card{
+  background:#181b22;border:1px solid rgba(255,255,255,.08);
+  border-radius:16px;padding:2rem;max-width:560px;margin:2rem auto;
+  position:relative;
+  animation:slideUp .3s ease;
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.detail-card .close-btn{
+  position:absolute;top:16px;right:18px;font-size:1.1rem;cursor:pointer;
+  color:#5f5e5a;background:none;border:none;font-family:'DM Sans',sans-serif;
+  width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+  transition:all .2s;
+}
+.detail-card .close-btn:hover{background:rgba(255,255,255,.08);color:#e2e0d8}
+.detail-card h3{font-family:'Fraunces',serif;font-size:1.15rem;font-weight:600;margin-bottom:4px;line-height:1.3}
+.detail-card .d-num{font-size:.75rem;color:#73726c;margin-bottom:6px}
+.detail-card .d-ka{font-size:.8rem;font-weight:600;margin-bottom:1rem}
+.detail-card .d-section{margin-bottom:1rem}
+.detail-card .d-section-title{
+  font-size:.65rem;text-transform:uppercase;letter-spacing:.08em;
+  color:#5f5e5a;margin-bottom:6px;font-weight:600;
+  padding-bottom:4px;border-bottom:1px solid rgba(255,255,255,.06);
+}
+.detail-card .d-list{font-size:.82rem;line-height:1.7;color:#b4b2a9}
+.detail-card .d-item{
+  padding:3px 0;padding-left:1rem;position:relative;
+}
+.detail-card .d-item::before{
+  content:'';position:absolute;left:0;top:11px;width:5px;height:5px;
+  border-radius:50%;background:rgba(255,255,255,.15);
+}
+
+/* ── Footer ── */
+.footer{
+  text-align:center;padding:2rem 1rem;font-size:.7rem;color:#444;
+  border-top:1px solid rgba(255,255,255,.04);
+}
+
+/* ── Animate in ── */
+.proc{animation:cardIn .4s ease both}
+@keyframes cardIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>Mapa de procesos <span>PMBOK 5ta Ed.</span></h1>
+  <p>Los 47 procesos de la gestión de proyectos organizados por grupos de procesos y áreas de conocimiento</p>
+  <div class="stats-row">
+    <div class="stat"><strong>47</strong><small>Procesos</small></div>
+    <div class="stat"><strong>5</strong><small>Grupos</small></div>
+    <div class="stat"><strong>10</strong><small>Áreas de conocimiento</small></div>
+  </div>
+</div>
+
+<div class="flow-bar">
+  <span class="flow-step" style="background:rgba(127,119,221,.15);color:#AFA9EC">Inicio</span>
+  <span class="flow-arr">→</span>
+  <span class="flow-step" style="background:rgba(29,158,117,.12);color:#5DCAA5">Planificación</span>
+  <span class="flow-arr">→</span>
+  <span class="flow-step" style="background:rgba(216,90,48,.12);color:#F0997B">Ejecución</span>
+  <span class="flow-arr">→</span>
+  <span class="flow-step" style="background:rgba(55,138,221,.12);color:#85B7EB">Monitoreo y control</span>
+  <span class="flow-arr">→</span>
+  <span class="flow-step" style="background:rgba(212,83,126,.12);color:#ED93B1">Cierre</span>
+</div>
+
+<div class="controls">
+  <div class="filter-section">
+    <div class="filter-label">Grupo de procesos</div>
+    <div class="filter-row" id="gFilters"></div>
+  </div>
+  <div class="filter-section">
+    <div class="filter-label">Área de conocimiento</div>
+    <div class="filter-row" id="kaFilters"></div>
+  </div>
+</div>
+
+<div class="counter" id="counter"></div>
+
+<div class="grid-wrap">
+  <div class="grid" id="grid"></div>
+</div>
+
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeDetail()">
+  <div class="detail-card" id="detailCard"></div>
+</div>
+
+<div class="footer">
+  PMBOK® Guide — Quinta Edición · Project Management Institute · 47 procesos · 5 grupos · 10 áreas de conocimiento
+</div>
+
+<script>
+const KA={
+INT:"4. Integración",ALC:"5. Alcance",TIE:"6. Tiempo",COS:"7. Costos",CAL:"8. Calidad",
+RH:"9. Recursos humanos",COM:"10. Comunicaciones",RIE:"11. Riesgos",ADQ:"12. Adquisiciones",INT2:"13. Interesados"
+};
+const P=[
+{id:"4.1",n:"Desarrollar el acta de constitución del proyecto",g:"inicio",ka:"INT",
+ent:["Enunciado del trabajo del proyecto","Caso de negocio","Acuerdos","Factores ambientales de la empresa","Activos de los procesos de la organización"],
+her:["Juicio de expertos","Técnicas de facilitación"],
+sal:["Acta de constitución del proyecto"]},
+{id:"13.1",n:"Identificar a los interesados",g:"inicio",ka:"INT2",
+ent:["Acta de constitución del proyecto","Documentos de las adquisiciones","Factores ambientales de la empresa","Activos de los procesos de la organización"],
+her:["Análisis de interesados","Juicio de expertos","Reuniones"],
+sal:["Registro de interesados"]},
+{id:"4.2",n:"Desarrollar el plan para la dirección del proyecto",g:"planificacion",ka:"INT",
+ent:["Acta de constitución del proyecto","Salidas de otros procesos de planificación","Factores ambientales de la empresa","Activos de los procesos de la organización"],
+her:["Juicio de expertos","Técnicas de facilitación"],
+sal:["Plan para la dirección del proyecto"]},
+{id:"5.1",n:"Planificar la gestión del alcance",g:"planificacion",ka:"ALC",
+ent:["Plan para la dirección del proyecto","Acta de constitución del proyecto","Factores ambientales de la empresa","Activos de los procesos de la organización"],
+her:["Juicio de expertos","Reuniones"],
+sal:["Plan de gestión del alcance","Plan de gestión de los requisitos"]},
+{id:"5.2",n:"Recopilar requisitos",g:"planificacion",ka:"ALC",
+ent:["Plan de gestión del alcance","Plan de gestión de los requisitos","Plan de gestión de los interesados","Acta de constitución del proyecto","Registro de interesados"],
+her:["Entrevistas","Grupos focales","Talleres facilitados","Técnicas grupales de creatividad","Técnicas grupales de toma de decisiones","Cuestionarios y encuestas","Observaciones","Prototipos","Estudios comparativos","Diagramas de contexto","Análisis de documentos"],
+sal:["Documentación de requisitos","Matriz de rastreabilidad de requisitos"]},
+{id:"5.3",n:"Definir el alcance",g:"planificacion",ka:"ALC",
+ent:["Plan de gestión del alcance","Acta de constitución del proyecto","Documentación de requisitos","Activos de los procesos de la organización"],
+her:["Juicio de expertos","Análisis del producto","Generación de alternativas","Talleres facilitados"],
+sal:["Enunciado del alcance del proyecto","Actualizaciones a los documentos del proyecto"]},
+{id:"5.4",n:"Crear la EDT/WBS",g:"planificacion",ka:"ALC",
+ent:["Plan de gestión del alcance","Enunciado del alcance del proyecto","Documentación de requisitos","Factores ambientales de la empresa","Activos de los procesos de la organización"],
+her:["Descomposición","Juicio de expertos"],
+sal:["Línea base del alcance","Actualizaciones a los documentos del proyecto"]},
+{id:"6.1",n:"Planificar la gestión del cronograma",g:"planificacion",ka:"TIE",
+ent:["Plan para la dirección del proyecto","Acta de constitución del proyecto","Factores ambientales de la empresa","Activos de los procesos de la organización"],
+her:["Juicio de expertos","Técnicas analíticas","Reuniones"],
+sal:["Plan de gestión del cronograma"]},
+{id:"6.2",n:"Definir las actividades",g:"planificacion",ka:"TIE",
+ent:["Plan de gestión del cronograma","Línea base del alcance","Factores ambientales de la empresa","Activos de los procesos de la organización"],
+her:["Descomposición","Planificación gradual","Juicio de expertos"],
+sal:["Lista de actividades","Atributos de las actividades","Lista de hitos"]},
+{id:"6.3",n:"Secuenciar las actividades",g:"planificacion",ka:"TIE",
+ent:["Plan de gestión del cronograma","Lista de actividades","Atributos de las actividades","Lista de hitos","Enunciado del alcance del proyecto","Factores ambientales de la empresa","Activos de los procesos de la organización"],
+her:["Método de diagramación por precedencia (PDM)","Determinación de las dependencias","Adelantos y retrasos"],
+sal:["Diagramas de red del cronograma del proyecto","Actualizaciones a los documentos del proyecto"]},
+{id:"6.4",n:"Estimar los recursos de las actividades",g:"planificacion",ka:"TIE",
+ent:["Plan de gestión del cronograma","Lista de actividades","Atributos de las actividades","Calendarios de recursos","Registro de riesgos","Estimación de costos de las actividades","Factores ambientales de la empresa","Activos de los procesos de la organización"],
+her:["Juicio de expertos","Análisis de alternativas","Datos publicados de estimaciones","Estimación ascendente","Software de gestión de proyectos"],
+sal:["Recursos requeridos para las actividades","Estructura de desglose de recursos","Actualizaciones a los documentos del proyecto"]},
+{id:"6.5",n:"Estimar la duración de las actividades",g:"planificacion",ka:"TIE",
+ent:["Plan de gestión del cronograma","Lista de actividades","Atributos de las actividades","Recursos requeridos para las actividades","Calendarios de recursos","Enunciado del alcance del proyecto","Registro de riesgos","Estructura de desglose de recursos","Factores ambientales de la empresa","Activos de los procesos de la organización"],
+her:["Juicio de expertos","Estimación análoga","Estimación paramétrica","Estimación por tres valores (PERT)","Técnicas grupales de toma de decisiones","Análisis de reservas"],
+sal:["Estimaciones de la duración de las actividades","Actualizaciones a los documentos del proyecto"]},
+{id:"6.6",n:"Desarrollar el cronograma",g:"planificacion",ka:"TIE",
+ent:["Plan de gestión del cronograma","Lista de actividades","Atributos de las actividades","Diagramas de red del cronograma","Recursos requeridos para las actividades","Calendarios de recursos","Estimaciones de duración de las actividades","Enunciado del alcance del proyecto","Registro de riesgos","Asignaciones del personal del proyecto","Estructura de desglose de recursos","Factores ambientales de la empresa","Activos de los procesos de la organización"],
+her:["Análisis de la red del cronograma","Método de la ruta crítica","Método de la cadena crítica","Técnicas de optimización de recursos","Técnicas de modelado","Adelantos y retrasos","Compresión del cronograma","Herramienta de planificación"],
+sal:["Línea base del cronograma","Cronograma del proyecto","Datos del cronograma","Calendarios del proyecto","Actualizaciones al plan para la dirección del proyecto","Actualizaciones a los documentos del proyecto"]},
+{id:"7.1",n:"Planificar la gestión de los costos",g:"planificacion",ka:"COS",
+ent:["Plan para la dirección del proyecto","Acta de constitución del proyecto","Factores ambientales de la empresa","Activos de los procesos de la organización"],
+her:["Juicio de expertos","Técnicas analíticas","Reuniones"],
+sal:["Plan de gestión de los costos"]},
+{id:"7.2",n:"Estimar los costos",g:"planificacion",ka:"COS",
+ent:["Plan de gestión de los costos","Plan de gestión de los recursos humanos","Línea base del alcance","Cronograma del proyecto","Registro de riesgos","Factores ambientales de la empresa","Activos de los procesos de la organización"],
+her:["Juicio de expertos","Estimación análoga","Estimación paramétrica","Estimación ascendente","Estimación por tres valores","Análisis de reservas","Costo de la calidad","Software de gestión de proyectos","Análisis de ofertas de proveedores","Técnicas grupales de toma de decisiones"],
+sal:["Estimaciones de costos de las actividades","Base de las estimaciones","Actualizaciones a los documentos del proyecto"]},
+{id:"7.3",n:"Determinar el presupuesto",g:"planificacion",ka:"COS",
+ent:["Plan de gestión de los costos","Línea base del alcance","Estimaciones de costos de las actividades","Base de las estimaciones","Cronograma del proyecto","Calendarios de recursos","Registro de riesgos","Acuerdos","Activos de los procesos de la organización"],
+her:["Suma de costos","Análisis de reservas","Juicio de expertos","Relaciones históricas","Conciliación del límite de financiamiento"],
+sal:["Línea base de costos","Requisitos de financiamiento del proyecto","Actualizaciones a los documentos del proyecto"]},
+{id:"8.1",n:"Planificar la gestión de la calidad",g:"planificacion",ka:"CAL",
+ent:["Plan para la dirección del proyecto","Registro de interesados","Registro de riesgos","Documentación de requisitos","Factores ambientales de la empresa","Activos de los procesos de la organización"],
+her:["Análisis costo-beneficio","Costo de la calidad","Siete herramientas básicas de calidad","Estudios comparativos","Diseño de experimentos","Muestreo estadístico","Herramientas adicionales de planificación de calidad","Reuniones"],
+sal:["Plan de gestión de la calidad","Plan de mejoras del proceso","Métricas de calidad","Listas de verificación de calidad","Actualizaciones a los documentos del proyecto"]},
+{id:"9.1",n:"Planificar la gestión de los recursos humanos",g:"planificacion",ka:"RH",
+ent:["Plan para la dirección del proyecto","Recursos requeridos para las actividades","Factores ambientales de la empresa","Activos de los procesos de la organización"],
+her:["Organigramas y descripciones de cargos","Creación de relaciones de trabajo","Teoría organizacional","Juicio de expertos","Reuniones"],
+sal:["Plan de gestión de los recursos humanos"]},
+{id:"10.1",n:"Planificar la gestión de las comunicaciones",g:"planificacion",ka:"COM",
+ent:["Plan para la dirección del proyecto","Registro de interesados","Factores ambientales de la empresa","Activos de los procesos de la organización"],
+her:["Análisis de requisitos de comunicación","Tecnología de la comunicación","Modelos de comunicación","Métodos de comunicación","Reuniones"],
+sal:["Plan de gestión de las comunicaciones","Actualizaciones a los documentos del proyecto"]},
+{id:"11.1",n:"Planificar la gestión de los riesgos",g:"planificacion",ka:"RIE",
+ent:["Plan para la dirección del proyecto","Acta de constitución del proyecto","Registro de interesados","Factores ambientales de la empresa","Activos de los procesos de la organización"],
+her:["Técnicas analíticas","Juicio de expertos","Reuniones"],
+sal:["Plan de gestión de los riesgos"]},
+{id:"11.2",n:"Identificar los riesgos",g:"planificacion",ka:"RIE",
+ent:["Plan de gestión de los riesgos","Plan de gestión de los costos","Plan de gestión del cronograma","Plan de gestión de la calidad","Plan de gestión de los recursos humanos","Línea base del alcance","Estimaciones de costos de las actividades","Estimaciones de duración de las actividades","Registro de interesados","Documentos del proyecto","Documentos de las adquisiciones","Factores ambientales de la empresa","Activos de los procesos de la organización"],
+her:["Revisiones a la documentación","Técnicas de recopilación de información","Análisis con lista de verificación","Análisis de supuestos","Técnicas de diagramación","Análisis FODA","Juicio de expertos"],
+sal:["Registro de riesgos"]},
+{id:"11.3",n:"Realizar el análisis cualitativo de riesgos",g:"planificacion",ka:"RIE",
+ent:["Plan de gestión de los riesgos","Línea base del alcance","Registro de riesgos","Factores ambientales de la empresa","Activos de los procesos de la organización"],
+her:["Evaluación de probabilidad e impacto de los riesgos","Matriz de probabilidad e impacto","Evaluación de la calidad de los datos sobre riesgos","Categorización de riesgos","Evaluación de la urgencia de los riesgos","Juicio de expertos"],
+sal:["Actualizaciones a los documentos del proyecto"]},
+{id:"11.4",n:"Realizar el análisis cuantitativo de riesgos",g:"planificacion",ka:"RIE",
+ent:["Plan de gestión de los riesgos","Plan de gestión de los costos","Plan de gestión del cronograma","Registro de riesgos","Factores ambientales de la empresa","Activos de los procesos de la organización"],
+her:["Técnicas de recopilación y representación de datos","Técnicas de análisis cuantitativo de riesgos y de modelado","Juicio de expertos"],
+sal:["Actualizaciones a los documentos del proyecto"]},
+{id:"11.5",n:"Planificar la respuesta a los riesgos",g:"planificacion",ka:"RIE",
+ent:["Plan de gestión de los riesgos","Registro de riesgos"],
+her:["Estrategias para riesgos negativos o amenazas","Estrategias para riesgos positivos u oportunidades","Estrategias de respuesta a contingencias","Juicio de expertos"],
+sal:["Actualizaciones al plan para la dirección del proyecto","Actualizaciones a los documentos del proyecto"]},
+{id:"12.1",n:"Planificar la gestión de las adquisiciones",g:"planificacion",ka:"ADQ",
+ent:["Plan para la dirección del proyecto","Documentación de requisitos","Registro de riesgos","Recursos requeridos para las actividades","Cronograma del proyecto","Estimaciones de costos de las actividades","Registro de interesados","Factores ambientales de la empresa","Activos de los procesos de la organización"],
+her:["Análisis de hacer o comprar","Juicio de expertos","Investigación de mercado","Reuniones"],
+sal:["Plan de gestión de las adquisiciones","Enunciados del trabajo relativo a adquisiciones","Documentos de las adquisiciones","Criterios de selección de proveedores","Decisiones de hacer o comprar","Solicitudes de cambio","Actualizaciones a los documentos del proyecto"]},
+{id:"13.2",n:"Planificar la gestión de los interesados",g:"planificacion",ka:"INT2",
+ent:["Plan para la dirección del proyecto","Registro de interesados","Factores ambientales de la empresa","Activos de los procesos de la organización"],
+her:["Juicio de expertos","Reuniones","Técnicas analíticas"],
+sal:["Plan de gestión de los interesados","Actualizaciones a los documentos del proyecto"]},
+{id:"4.3",n:"Dirigir y gestionar el trabajo del proyecto",g:"ejecucion",ka:"INT",
+ent:["Plan para la dirección del proyecto","Solicitudes de cambio aprobadas","Factores ambientales de la empresa","Activos de los procesos de la organización"],
+her:["Juicio de expertos","Sistema de información para la dirección de proyectos","Reuniones"],
+sal:["Entregables","Datos de desempeño del trabajo","Solicitudes de cambio","Actualizaciones al plan para la dirección del proyecto","Actualizaciones a los documentos del proyecto"]},
+{id:"8.2",n:"Realizar el aseguramiento de calidad",g:"ejecucion",ka:"CAL",
+ent:["Plan de gestión de la calidad","Plan de mejoras del proceso","Métricas de calidad","Mediciones de control de calidad","Documentos del proyecto"],
+her:["Herramientas de gestión y control de calidad","Auditorías de calidad","Análisis de procesos"],
+sal:["Solicitudes de cambio","Actualizaciones al plan para la dirección del proyecto","Actualizaciones a los documentos del proyecto","Actualizaciones a los activos de los procesos de la organización"]},
+{id:"9.2",n:"Adquirir el equipo del proyecto",g:"ejecucion",ka:"RH",
+ent:["Plan de gestión de los recursos humanos","Factores ambientales de la empresa","Activos de los procesos de la organización"],
+her:["Asignación previa","Negociación","Adquisición","Equipos virtuales","Análisis de decisiones multicriterio"],
+sal:["Asignaciones del personal del proyecto","Calendarios de recursos","Actualizaciones al plan para la dirección del proyecto"]},
+{id:"9.3",n:"Desarrollar el equipo del proyecto",g:"ejecucion",ka:"RH",
+ent:["Plan de gestión de los recursos humanos","Asignaciones del personal del proyecto","Calendarios de recursos"],
+her:["Habilidades interpersonales","Capacitación","Actividades de desarrollo del espíritu de equipo","Reglas básicas","Coubicación","Reconocimiento y recompensas","Herramientas para la evaluación del personal"],
+sal:["Evaluaciones del desempeño del equipo","Actualizaciones a los factores ambientales de la empresa"]},
+{id:"9.4",n:"Dirigir el equipo del proyecto",g:"ejecucion",ka:"RH",
+ent:["Plan de gestión de los recursos humanos","Asignaciones del personal del proyecto","Evaluaciones del desempeño del equipo","Registro de incidentes","Informes de desempeño del trabajo","Activos de los procesos de la organización"],
+her:["Observación y conversación","Evaluaciones del desempeño del proyecto","Gestión de conflictos","Habilidades interpersonales"],
+sal:["Solicitudes de cambio","Actualizaciones al plan para la dirección del proyecto","Actualizaciones a los documentos del proyecto","Actualizaciones a los factores ambientales de la empresa","Actualizaciones a los activos de los procesos de la organización"]},
+{id:"10.2",n:"Gestionar las comunicaciones",g:"ejecucion",ka:"COM",
+ent:["Plan de gestión de las comunicaciones","Informes de desempeño del trabajo","Factores ambientales de la empresa","Activos de los procesos de la organización"],
+her:["Tecnología de la comunicación","Modelos de comunicación","Métodos de comunicación","Sistemas de gestión de la información","Informes de desempeño"],
+sal:["Comunicaciones del proyecto","Actualizaciones al plan para la dirección del proyecto","Actualizaciones a los documentos del proyecto","Actualizaciones a los activos de los procesos de la organización"]},
+{id:"12.2",n:"Efectuar las adquisiciones",g:"ejecucion",ka:"ADQ",
+ent:["Plan de gestión de las adquisiciones","Documentos de las adquisiciones","Criterios de selección de proveedores","Propuestas de los vendedores","Documentos del proyecto","Decisiones de hacer o comprar","Enunciados del trabajo relativo a adquisiciones","Activos de los procesos de la organización"],
+her:["Conferencias de oferentes","Técnicas de evaluación de propuestas","Estimaciones independientes","Juicio de expertos","Publicidad","Técnicas analíticas","Negociación de adquisiciones"],
+sal:["Vendedores seleccionados","Acuerdos","Calendarios de recursos","Solicitudes de cambio","Actualizaciones al plan para la dirección del proyecto","Actualizaciones a los documentos del proyecto"]},
+{id:"13.3",n:"Gestionar la participación de los interesados",g:"ejecucion",ka:"INT2",
+ent:["Plan de gestión de los interesados","Plan de gestión de las comunicaciones","Registro de cambios","Activos de los procesos de la organización"],
+her:["Métodos de comunicación","Habilidades interpersonales","Habilidades de gestión"],
+sal:["Registro de incidentes","Solicitudes de cambio","Actualizaciones al plan para la dirección del proyecto","Actualizaciones a los documentos del proyecto"]},
+{id:"4.4",n:"Monitorear y controlar el trabajo del proyecto",g:"monitoreo",ka:"INT",
+ent:["Plan para la dirección del proyecto","Pronóstico del cronograma","Pronósticos de costos","Cambios validados","Información de desempeño del trabajo","Factores ambientales de la empresa","Activos de los procesos de la organización"],
+her:["Juicio de expertos","Técnicas analíticas","Sistema de información para la dirección de proyectos","Reuniones"],
+sal:["Solicitudes de cambio","Informes de desempeño del trabajo","Actualizaciones al plan para la dirección del proyecto","Actualizaciones a los documentos del proyecto"]},
+{id:"4.5",n:"Realizar el control integrado de cambios",g:"monitoreo",ka:"INT",
+ent:["Plan para la dirección del proyecto","Informes de desempeño del trabajo","Solicitudes de cambio","Factores ambientales de la empresa","Activos de los procesos de la organización"],
+her:["Juicio de expertos","Reuniones","Herramientas de control de cambios"],
+sal:["Solicitudes de cambio aprobadas","Registro de cambios","Actualizaciones al plan para la dirección del proyecto","Actualizaciones a los documentos del proyecto"]},
+{id:"5.5",n:"Validar el alcance",g:"monitoreo",ka:"ALC",
+ent:["Plan para la dirección del proyecto","Documentación de requisitos","Matriz de rastreabilidad de requisitos","Entregables verificados","Datos de desempeño del trabajo"],
+her:["Inspección","Técnicas grupales de toma de decisiones"],
+sal:["Entregables aceptados","Solicitudes de cambio","Información de desempeño del trabajo","Actualizaciones a los documentos del proyecto"]},
+{id:"5.6",n:"Controlar el alcance",g:"monitoreo",ka:"ALC",
+ent:["Plan para la dirección del proyecto","Documentación de requisitos","Matriz de rastreabilidad de requisitos","Datos de desempeño del trabajo","Activos de los procesos de la organización"],
+her:["Análisis de variación"],
+sal:["Información de desempeño del trabajo","Solicitudes de cambio","Actualizaciones al plan para la dirección del proyecto","Actualizaciones a los documentos del proyecto","Actualizaciones a los activos de los procesos de la organización"]},
+{id:"6.7",n:"Controlar el cronograma",g:"monitoreo",ka:"TIE",
+ent:["Plan para la dirección del proyecto","Cronograma del proyecto","Datos de desempeño del trabajo","Calendarios del proyecto","Datos del cronograma","Activos de los procesos de la organización"],
+her:["Revisiones del desempeño","Software de gestión de proyectos","Técnicas de optimización de recursos","Técnicas de modelado","Adelantos y retrasos","Compresión del cronograma","Herramienta de planificación"],
+sal:["Información de desempeño del trabajo","Pronóstico del cronograma","Solicitudes de cambio","Actualizaciones al plan para la dirección del proyecto","Actualizaciones a los documentos del proyecto","Actualizaciones a los activos de los procesos de la organización"]},
+{id:"7.4",n:"Controlar los costos",g:"monitoreo",ka:"COS",
+ent:["Plan para la dirección del proyecto","Requisitos de financiamiento del proyecto","Datos de desempeño del trabajo","Activos de los procesos de la organización"],
+her:["Gestión del valor ganado","Pronósticos","Índice de desempeño del trabajo por completar (TCPI)","Revisiones del desempeño","Software de gestión de proyectos","Análisis de reservas"],
+sal:["Información de desempeño del trabajo","Pronósticos de costos","Solicitudes de cambio","Actualizaciones al plan para la dirección del proyecto","Actualizaciones a los documentos del proyecto","Actualizaciones a los activos de los procesos de la organización"]},
+{id:"8.3",n:"Controlar la calidad",g:"monitoreo",ka:"CAL",
+ent:["Plan para la dirección del proyecto","Métricas de calidad","Listas de verificación de calidad","Datos de desempeño del trabajo","Solicitudes de cambio aprobadas","Entregables","Documentos del proyecto","Activos de los procesos de la organización"],
+her:["Siete herramientas básicas de calidad","Muestreo estadístico","Inspección","Revisión de solicitudes de cambio aprobadas"],
+sal:["Mediciones de control de calidad","Cambios validados","Entregables verificados","Información de desempeño del trabajo","Solicitudes de cambio","Actualizaciones al plan para la dirección del proyecto","Actualizaciones a los documentos del proyecto","Actualizaciones a los activos de los procesos de la organización"]},
+{id:"10.3",n:"Controlar las comunicaciones",g:"monitoreo",ka:"COM",
+ent:["Plan para la dirección del proyecto","Comunicaciones del proyecto","Registro de incidentes","Datos de desempeño del trabajo","Activos de los procesos de la organización"],
+her:["Sistemas de gestión de la información","Juicio de expertos","Reuniones"],
+sal:["Información de desempeño del trabajo","Solicitudes de cambio","Actualizaciones al plan para la dirección del proyecto","Actualizaciones a los documentos del proyecto","Actualizaciones a los activos de los procesos de la organización"]},
+{id:"11.6",n:"Controlar los riesgos",g:"monitoreo",ka:"RIE",
+ent:["Plan para la dirección del proyecto","Registro de riesgos","Datos de desempeño del trabajo","Informes de desempeño del trabajo"],
+her:["Reevaluación de los riesgos","Auditorías de los riesgos","Análisis de variación y de tendencias","Medición del desempeño técnico","Análisis de reservas","Reuniones"],
+sal:["Información de desempeño del trabajo","Solicitudes de cambio","Actualizaciones al plan para la dirección del proyecto","Actualizaciones a los documentos del proyecto","Actualizaciones a los activos de los procesos de la organización"]},
+{id:"12.3",n:"Controlar las adquisiciones",g:"monitoreo",ka:"ADQ",
+ent:["Plan para la dirección del proyecto","Documentos de las adquisiciones","Acuerdos","Solicitudes de cambio aprobadas","Informes de desempeño del trabajo","Datos de desempeño del trabajo"],
+her:["Sistema de control de cambios del contrato","Revisiones del desempeño de las adquisiciones","Inspecciones y auditorías","Informes de desempeño","Sistemas de pago","Administración de reclamaciones","Sistema de gestión de registros"],
+sal:["Información de desempeño del trabajo","Solicitudes de cambio","Actualizaciones al plan para la dirección del proyecto","Actualizaciones a los documentos del proyecto","Actualizaciones a los activos de los procesos de la organización"]},
+{id:"13.4",n:"Controlar la participación de los interesados",g:"monitoreo",ka:"INT2",
+ent:["Plan para la dirección del proyecto","Registro de incidentes","Datos de desempeño del trabajo","Documentos del proyecto"],
+her:["Sistemas de gestión de la información","Juicio de expertos","Reuniones"],
+sal:["Información de desempeño del trabajo","Solicitudes de cambio","Actualizaciones al plan para la dirección del proyecto","Actualizaciones a los documentos del proyecto"]},
+{id:"4.6",n:"Cerrar el proyecto o fase",g:"cierre",ka:"INT",
+ent:["Plan para la dirección del proyecto","Entregables aceptados","Activos de los procesos de la organización"],
+her:["Juicio de expertos","Técnicas analíticas","Reuniones"],
+sal:["Transferencia del producto, servicio o resultado final","Actualizaciones a los activos de los procesos de la organización"]},
+{id:"12.4",n:"Cerrar las adquisiciones",g:"cierre",ka:"ADQ",
+ent:["Plan para la dirección del proyecto","Documentos de las adquisiciones"],
+her:["Auditorías de las adquisiciones","Negociación de adquisiciones","Sistema de gestión de registros"],
+sal:["Adquisiciones cerradas","Actualizaciones a los activos de los procesos de la organización"]}
+];
+
+const gNames={inicio:"Inicio",planificacion:"Planificación",ejecucion:"Ejecución",monitoreo:"Monitoreo y control",cierre:"Cierre"};
+const gCols=["inicio","planificacion","ejecucion","monitoreo","cierre"];
+const colClass={inicio:"inicio",planificacion:"plan",ejecucion:"exec",monitoreo:"mon",cierre:"close"};
+const gColor={inicio:"#7F77DD",planificacion:"#1D9E75",ejecucion:"#D85A30",monitoreo:"#378ADD",cierre:"#D4537E"};
+const kaList=Object.keys(KA);
+let activeG="all",activeKA="all";
+
+function render(){
+const grid=document.getElementById("grid");
+grid.innerHTML="";
+gCols.forEach(g=>{
+const col=document.createElement("div");
+col.className="col-"+colClass[g];
+const head=document.createElement("div");
+head.className="col-head";
+const procs=P.filter(p=>p.g===g);
+head.textContent=gNames[g]+" ("+procs.length+")";
+col.appendChild(head);
+procs.forEach((p,i)=>{
+const dim=(activeG!=="all"&&p.g!==activeG)||(activeKA!=="all"&&p.ka!==activeKA);
+const d=document.createElement("div");
+d.className="proc"+(dim?" dim":"");
+d.style.animationDelay=(i*0.04)+"s";
+d.innerHTML='<span class="num">'+p.id+'</span><span class="name">'+p.n+'</span><br><span class="ka-tag">'+KA[p.ka]+'</span>';
+d.onclick=()=>showDetail(p);
+col.appendChild(d);
+});
+grid.appendChild(col);
+});
+const vis=P.filter(p=>(activeG==="all"||p.g===activeG)&&(activeKA==="all"||p.ka===activeKA));
+document.getElementById("counter").textContent="Mostrando "+vis.length+" de 47 procesos";
+}
+
+function showDetail(p){
+const c=document.getElementById("detailCard");
+const gc=colClass[p.g];
+const color=gColor[p.g];
+c.innerHTML='<button class="close-btn" onclick="closeDetail()">&#10005;</button>'+
+'<h3 style="color:'+color+'">'+p.n+'</h3>'+
+'<div class="d-num">Proceso '+p.id+' &middot; '+gNames[p.g]+'</div>'+
+'<div class="d-ka" style="color:'+color+'">'+KA[p.ka]+'</div>'+
+'<div class="d-section"><div class="d-section-title">Entradas</div>'+p.ent.map(e=>'<div class="d-list"><div class="d-item">'+e+'</div></div>').join('')+'</div>'+
+'<div class="d-section"><div class="d-section-title">Herramientas y técnicas</div>'+p.her.map(e=>'<div class="d-list"><div class="d-item">'+e+'</div></div>').join('')+'</div>'+
+'<div class="d-section"><div class="d-section-title">Salidas</div>'+p.sal.map(e=>'<div class="d-list"><div class="d-item">'+e+'</div></div>').join('')+'</div>';
+c.style.borderTop="3px solid "+color;
+document.getElementById("overlay").style.display="block";
+document.body.style.overflow="hidden";
+}
+function closeDetail(){
+document.getElementById("overlay").style.display="none";
+document.body.style.overflow="";
+}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDetail()});
+
+// Build group filters
+const gf=document.getElementById("gFilters");
+[{k:"all",l:"Todos"},...gCols.map(g=>({k:g,l:gNames[g]}))].forEach(o=>{
+const b=document.createElement("button");
+b.className="fbtn"+(o.k==="all"?" active":"");
+b.dataset.g=o.k;
+b.textContent=o.l;
+b.onclick=()=>{activeG=o.k;document.querySelectorAll("#gFilters .fbtn").forEach(x=>x.classList.remove("active"));b.classList.add("active");render()};
+gf.appendChild(b);
+});
+
+// Build KA filters
+const kaf=document.getElementById("kaFilters");
+[{k:"all",l:"Todas las áreas"},...kaList.map(k=>({k,l:KA[k]}))].forEach(o=>{
+const b=document.createElement("button");
+b.className="kabtn"+(o.k==="all"?" active":"");
+b.textContent=o.l;
+b.onclick=()=>{activeKA=o.k;document.querySelectorAll("#kaFilters .kabtn").forEach(x=>x.classList.remove("active"));b.classList.add("active");render()};
+kaf.appendChild(b);
+});
+
+render();
+</script>
+</body>
+</html>
